@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1001</width>
+    <height>546</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">/* ===== ФОН ОКНА ===== */
+QMainWindow, QWidget#centralwidget {
+    background-color: #0B1724;
+}
+
+/* ===== ЗАГОЛОВОК ===== */
+QLabel#label {
+    color: #EAF8FF;
+    font-size: 23px;
+    font-weight: bold;
+    background: transparent;
+}
+
+/* ===== НАДПИСЬ МАКСИМАЛЬНОГО УРОВНЯ ===== */
+QLabel#labelMaxLevel {
+    color: #A9C9DB;
+    font-size: 15px;
+    font-weight: bold;
+    background: transparent;
+}
+
+/* ===== ТЕКУЩИЙ УРОВЕНЬ ===== */
+QLabel#labelCurrentLevel {
+    color: #A9C9DB;
+    font-size: 15px;
+    font-weight: bold;
+    background: transparent;
+}
+
+QLabel#labelLevel {
+    color: #35D5E5;
+    font-size: 20px;
+    font-weight: bold;
+    background: transparent;
+}
+
+/* ===== СТАТУС НАСОСА ===== */
+QLabel#labelPump {
+    color: #FF8796;
+    background-color: #1C2C3B;
+    border: 1px solid #633B49;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    padding: 5px;
+}
+
+/* ===== ВСЕ КНОПКИ ===== */
+QPushButton {
+    background-color: #18364A;
+    color: #EAF8FF;
+    border: 1px solid #2D617B;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 8px;
+}
+
+QPushButton:hover {
+    background-color: #24536D;
+    border: 1px solid #42D4E8;
+}
+
+QPushButton:pressed {
+    background-color: #102A3A;
+}
+
+/* ===== ВКЛЮЧИТЬ НАСОС ===== */
+QPushButton#btnPumpOn {
+    background-color: #087F8C;
+    color: white;
+    border: 1px solid #32DCCB;
+    border-radius: 12px;
+}
+
+QPushButton#btnPumpOn:hover {
+    background-color: #0B9E9F;
+}
+
+/* ===== ВЫКЛЮЧИТЬ НАСОС ===== */
+QPushButton#btnPumpOff {
+    background-color: #923B4D;
+    color: white;
+    border: 1px solid #FF8294;
+    border-radius: 12px;
+}
+
+QPushButton#btnPumpOff:hover {
+    background-color: #B74B60;
+}
+
+/* ===== ПОЛЗУНОК ===== */
+QSlider#spinMaxLevel {
+    background: transparent;
+}
+
+QSlider#spinMaxLevel::groove:horizontal {
+    height: 8px;
+    background: #243B4E;
+    border-radius: 4px;
+}
+
+QSlider#spinMaxLevel::sub-page:horizontal {
+    background: #20C5D8;
+    border-radius: 4px;
+}
+
+QSlider#spinMaxLevel::handle:horizontal {
+    background: #EAFBFF;
+    border: 3px solid #20C5D8;
+    width: 18px;
+    height: 18px;
+    margin: -7px 0;
+    border-radius: 10px;
+}
+
+/* ===== ИНДИКАТОР ВОДЫ ===== */
+QProgressBar#progressLevel {
+    background-color: #172A3A;
+    border: 1px solid #31566C;
+    border-radius: 9px;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+    min-height: 22px;
+}
+
+QProgressBar#progressLevel::chunk {
+    background-color: #20C5D8;
+    border-radius: 7px;
+}
+
+/* ===== ЖУРНАЛ ===== */
+QTextEdit#logText {
+    background-color: #101F2D;
+    color: #A9E8F2;
+    border: 1px solid #2D526A;
+    border-radius: 12px;
+    padding: 8px;
+    font-size: 12px;
+    selection-background-color: #148CA0;
+}
+
+/* ===== СТРОКА МЕНЮ ===== */
+QMenuBar {
+    background-color: #122334;
+    color: #D8F3FF;
+}
+
+QMenuBar::item:selected {
+    background-color: #24536D;
+}
+
+/* ===== СТРОКА СОСТОЯНИЯ ===== */
+QStatusBar {
+    background-color: #122334;
+    color: #A9C9DB;
+}</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <widget class="QWidget" name="">
+    <property name="geometry">
+     <rect>
+      <x>40</x>
+      <y>280</y>
+      <width>401</width>
+      <height>161</height>
+     </rect>
+    </property>
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <widget class="QPushButton" name="btnPumpOn">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
+         <horstretch>10</horstretch>
+         <verstretch>5</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>Включить насос</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnPumpOff">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
+         <horstretch>10</horstretch>
+         <verstretch>10</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>Выключить насос</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+   <widget class="QWidget" name="">
+    <property name="geometry">
+     <rect>
+      <x>40</x>
+      <y>10</y>
+      <width>401</width>
+      <height>261</height>
+     </rect>
+    </property>
+    <layout class="QVBoxLayout" name="verticalLayout_4">
+     <item>
+      <widget class="QLabel" name="label">
+       <property name="text">
+        <string>Система контроля уровня воды</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <layout class="QVBoxLayout" name="verticalLayout">
+       <item>
+        <widget class="QLabel" name="labelMaxLevel">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="text">
+          <string>Максимальный уровень:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QSlider" name="spinMaxLevel">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelPump">
+         <property name="text">
+          <string>Насос выключен</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </widget>
+   <widget class="QWidget" name="">
+    <property name="geometry">
+     <rect>
+      <x>450</x>
+      <y>10</y>
+      <width>471</width>
+      <height>431</height>
+     </rect>
+    </property>
+    <layout class="QVBoxLayout" name="verticalLayout_5">
+     <item>
+      <layout class="QVBoxLayout" name="verticalLayout_3">
+       <item>
+        <widget class="QLabel" name="labelCurrentLevel">
+         <property name="text">
+          <string>Сейчас в бассейне</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QProgressBar" name="progressLevel">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="value">
+          <number>24</number>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTextEdit" name="logText"/>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelLevel">
+         <property name="text">
+          <string>Текущий уровень воды:0%</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <layout class="QVBoxLayout" name="verticalLayout_2"/>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1001</width>
+     <height>21</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
