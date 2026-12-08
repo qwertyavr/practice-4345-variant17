@@ -17,7 +17,7 @@ class WaterSystemApp(QMainWindow):
         self.cursor = self.conn.cursor()
 
         self.pump_state = False
-        self.current_volume = 800
+        self.current_volume = 0
         self.max_volume = 1000
 
         self.init_ui()
@@ -85,19 +85,8 @@ class WaterSystemApp(QMainWindow):
         self.setStyleSheet("""
             QMainWindow { background-color: #f4f6f9; }
             QLabel { font-family: Arial; font-size: 14px; color: #2c3e50; }
-            QGroupBox { 
-                border: 1px solid #ccc; 
-                border-radius: 6px; 
-                margin-top: 15px; 
-                background-color: #ffffff; 
-                font-weight: bold;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                subcontrol-position: top left;
-                padding: 0 5px;
-                color: #2c3e50;
-            }
+            QGroupBox { border: 1px solid #ccc; border-radius: 6px; margin-top: 15px; background-color: #ffffff; font-weight: bold; }
+            QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; padding: 0 5px; color: #2c3e50; }
             QPushButton { border-radius: 8px; font-size: 14px; font-weight: bold; padding: 10px; color: white; }
             #btnOn { background-color: #2ecc71; border: 2px solid #27ae60; }
             #btnOn:hover { background-color: #27ae60; }
@@ -115,27 +104,22 @@ class WaterSystemApp(QMainWindow):
             self.current_volume = self.max_volume
         self.update_ui()
 
-
     def process_water(self):
         if self.pump_state:
-
             step = self.max_volume * 0.05
             self.current_volume += step
             if self.current_volume >= self.max_volume:
                 self.current_volume = self.max_volume
                 self.set_pump(False, "АВТО: Бак полон. Насос ВЫКЛЮЧЕН.")
 
-
             self.cursor.execute("INSERT INTO measurements (volume) VALUES (?)", (self.current_volume,))
             self.conn.commit()
         else:
-
             if self.current_volume > 0:
                 leak_step = self.max_volume * 0.02
                 self.current_volume -= leak_step
                 if self.current_volume <= 0:
                     self.current_volume = 0
-                    # Можно добавить запись в журнал, если бак опустел
                     if "Бак пуст" not in self.log_text.toPlainText():
                         self.log_event("ВНИМАНИЕ: Бак пуст! Требуется включить насос.")
 
