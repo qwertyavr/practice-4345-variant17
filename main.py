@@ -4,12 +4,12 @@ from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
                              QHBoxLayout, QLabel, QPushButton, QSlider,
                              QTextEdit, QProgressBar, QGroupBox)
 from PyQt6.QtCore import Qt, QTimer
+from serial_worker import ArduinoConnection
 
 
 class WaterSystemApp(QMainWindow):
     def __init__(self):
         super().__init__()
-
         self.setWindowTitle("Система контроля уровня воды (Вариант 17)")
         self.resize(500, 650)
 
@@ -19,6 +19,10 @@ class WaterSystemApp(QMainWindow):
         self.pump_state = False
         self.current_volume = 0
         self.max_volume = 1000
+        self.is_auto = True  # По умолчанию авторежим включен
+
+        self.arduino = ArduinoConnection(port='COM4')
+        self.is_connected = self.arduino.connect()
 
         self.init_ui()
 
@@ -27,6 +31,7 @@ class WaterSystemApp(QMainWindow):
         self.timer.start(500)
 
         self.update_ui()
+        self.log_event(f"Подключение: {'УСПЕШНО' if self.is_connected else 'ОШИБКА'}")
 
     def init_ui(self):
         central_widget = QWidget()
@@ -70,7 +75,6 @@ class WaterSystemApp(QMainWindow):
         buttons_layout.addWidget(self.btn_off)
 
         group_log = QGroupBox("Журнал событий")
-        group_log.setStyleSheet("QGroupBox { margin-top: 15px; padding-top: 15px; }")
         log_layout = QVBoxLayout()
         self.log_text = QTextEdit()
         self.log_text.setReadOnly(True)
@@ -85,67 +89,68 @@ class WaterSystemApp(QMainWindow):
         self.setStyleSheet("""
             QMainWindow { background-color: #f4f6f9; }
             QLabel { font-family: Arial; font-size: 14px; color: #2c3e50; }
-            QGroupBox { border: 1px solid #ccc; border-radius: 6px; margin-top: 15px; background-color: #ffffff; font-weight: bold; }
-            QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; padding: 0 5px; color: #2c3e50; }
+            QGroupBox { border: 1px solid #ccc; border-radius: 6px; margin-top: 20px; padding-top: 10px; background-color: #ffffff; font-weight: bold; }
+            QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; padding: 0 5px; left: 10px; color: #2c3e50; }
             QPushButton { border-radius: 8px; font-size: 14px; font-weight: bold; padding: 10px; color: white; }
             #btnOn { background-color: #2ecc71; border: 2px solid #27ae60; }
-            #btnOn:hover { background-color: #27ae60; }
             #btnOff { background-color: #e74c3c; border: 2px solid #c0392b; }
-            #btnOff:hover { background-color: #c0392b; }
-            QProgressBar { border: 2px solid #bdc3c7; border-radius: 5px; text-align: center; background-color: white; height: 25px; font-weight: bold; }
+            QProgressBar { border: 2px solid #bdc3c7; border-radius: 5px; text-align: center; background-color: white; height: 25px; }
             QProgressBar::chunk { background-color: #3498db; border-radius: 3px; }
             QTextEdit { background-color: #fcfcfc; border: 1px solid #ddd; border-radius: 4px; }
         """)
 
+    def process_water(self):
+        if not self.is_connected:
+            return
+
+        # Получаем сырое значение (от 0 до 100) от serial_worker.py
+        percent = self.arduino.read_data()
+
+        if percent is not None:
+            # Наш датчик: сухой = 0%, мокрый = 100%
+            # Наливаем литры (100% датчика = max_volume литров)
+            self.current_volume = (percent / 100.0) * self.max_volume
+
+            # Логика автоматики (работает только если is_auto == True)
+            if self.is_auto:
+                # Если сухо (меньше 30%), включаем насос
+                if percent < 30 and not self.pump_state:
+                    self.set_pump(True, "АВТО: Уровень низкий. Насос ВКЛЮЧЕН.")
+                # Если мокро (больше 80%), выключаем насос
+                elif percent > 80 and self.pump_state:
+                    self.set_pump(False, "АВТО: Бак полон. Насос ВЫКЛЮЧЕН.")
+
+            self.update_ui()
+
     def change_max_volume(self, value):
         self.max_volume = value
         self.label_max_val.setText(f"{value} л")
-        if self.current_volume > self.max_volume:
-            self.current_volume = self.max_volume
-        self.update_ui()
-
-    def process_water(self):
-        if self.pump_state:
-            step = self.max_volume * 0.05
-            self.current_volume += step
-            if self.current_volume >= self.max_volume:
-                self.current_volume = self.max_volume
-                self.set_pump(False, "АВТО: Бак полон. Насос ВЫКЛЮЧЕН.")
-
-            self.cursor.execute("INSERT INTO measurements (volume) VALUES (?)", (self.current_volume,))
-            self.conn.commit()
-        else:
-            if self.current_volume > 0:
-                leak_step = self.max_volume * 0.02
-                self.current_volume -= leak_step
-                if self.current_volume <= 0:
-                    self.current_volume = 0
-                    if "Бак пуст" not in self.log_text.toPlainText():
-                        self.log_event("ВНИМАНИЕ: Бак пуст! Требуется включить насос.")
-
         self.update_ui()
 
     def update_ui(self):
+        # Обновляем полоску и текст в зависимости от текущего объема
         percent = int((self.current_volume / self.max_volume) * 100) if self.max_volume > 0 else 0
         self.progress.setValue(percent)
         self.label_current.setText(f"Сейчас в бассейне: {int(self.current_volume)} л из {self.max_volume} л")
 
     def manual_pump_on(self):
-        if not self.pump_state:
-            self.set_pump(True, "РУЧНОЙ РЕЖИМ: Насос ВКЛЮЧЕН.")
+        self.is_auto = False # Отключаем автоматику
+        self.set_pump(True, "РУЧНОЙ РЕЖИМ: Насос ВКЛЮЧЕН.")
 
     def manual_pump_off(self):
-        if self.pump_state:
-            self.set_pump(False, "РУЧНОЙ РЕЖИМ: Насос ВЫКЛЮЧЕН.")
+        self.is_auto = False # Отключаем автоматику
+        self.set_pump(False, "РУЧНОЙ РЕЖИМ: Насос ВЫКЛЮЧЕН.")
 
     def set_pump(self, state, message):
         self.pump_state = state
         if state:
             self.label_pump.setText("Насос: ВКЛЮЧЕН")
             self.label_pump.setStyleSheet("color: #2ecc71; font-size: 18px; font-weight: bold;")
+            if self.is_connected: self.arduino.send_command("PUMP_ON")
         else:
             self.label_pump.setText("Насос: ВЫКЛЮЧЕН")
             self.label_pump.setStyleSheet("color: #e74c3c; font-size: 18px; font-weight: bold;")
+            if self.is_connected: self.arduino.send_command("PUMP_OFF")
 
         self.log_event(message)
 
