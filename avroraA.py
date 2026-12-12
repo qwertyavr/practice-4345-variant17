@@ -121,27 +121,29 @@ class Ui_MainWindow(object):
         self.label_2 = QtWidgets.QLabel(parent=self.layoutWidget1)
         self.label_2.setObjectName("label_2")
         self.horizontalLayout.addWidget(self.label_2)
-        self.widget = QtWidgets.QWidget(parent=self.centralwidget)
-        self.widget.setGeometry(QtCore.QRect(210, 180, 481, 20))
-        self.widget.setObjectName("widget")
-        self.horizontalLayout_2 = QtWidgets.QHBoxLayout(self.widget)
+        self.layoutWidget2 = QtWidgets.QWidget(parent=self.centralwidget)
+        self.layoutWidget2.setGeometry(QtCore.QRect(210, 180, 481, 20))
+        self.layoutWidget2.setObjectName("layoutWidget2")
+        self.horizontalLayout_2 = QtWidgets.QHBoxLayout(self.layoutWidget2)
         self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayout_2.setObjectName("horizontalLayout_2")
-        self.labelLowLevel = QtWidgets.QLabel(parent=self.widget)
+        self.labelLowLevel = QtWidgets.QLabel(parent=self.layoutWidget2)
         self.labelLowLevel.setObjectName("labelLowLevel")
         self.horizontalLayout_2.addWidget(self.labelLowLevel)
-        self.spinLowLevel = QtWidgets.QSpinBox(parent=self.widget)
+        self.spinLowLevel = QtWidgets.QSpinBox(parent=self.layoutWidget2)
         self.spinLowLevel.setObjectName("spinLowLevel")
         self.horizontalLayout_2.addWidget(self.spinLowLevel)
-        self.widget1 = QtWidgets.QWidget(parent=self.centralwidget)
-        self.widget1.setGeometry(QtCore.QRect(210, 212, 481, 241))
-        self.widget1.setObjectName("widget1")
-        self.verticalLayout_2 = QtWidgets.QVBoxLayout(self.widget1)
-        self.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
+        self.widget = QtWidgets.QWidget(parent=self.centralwidget)
+        self.widget.setGeometry(QtCore.QRect(210, 210, 481, 292))
+        self.widget.setObjectName("widget")
+        self.verticalLayout_3 = QtWidgets.QVBoxLayout(self.widget)
+        self.verticalLayout_3.setContentsMargins(0, 0, 0, 0)
+        self.verticalLayout_3.setObjectName("verticalLayout_3")
+        self.verticalLayout_2 = QtWidgets.QVBoxLayout()
         self.verticalLayout_2.setObjectName("verticalLayout_2")
         self.horizontalLayout_3 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_3.setObjectName("horizontalLayout_3")
-        self.btnPumpOn = QtWidgets.QPushButton(parent=self.widget1)
+        self.btnPumpOn = QtWidgets.QPushButton(parent=self.widget)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Policy.Minimum, QtWidgets.QSizePolicy.Policy.Expanding)
         sizePolicy.setHorizontalStretch(10)
         sizePolicy.setVerticalStretch(5)
@@ -149,7 +151,7 @@ class Ui_MainWindow(object):
         self.btnPumpOn.setSizePolicy(sizePolicy)
         self.btnPumpOn.setObjectName("btnPumpOn")
         self.horizontalLayout_3.addWidget(self.btnPumpOn)
-        self.btnPumpOff = QtWidgets.QPushButton(parent=self.widget1)
+        self.btnPumpOff = QtWidgets.QPushButton(parent=self.widget)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Policy.Minimum, QtWidgets.QSizePolicy.Policy.Expanding)
         sizePolicy.setHorizontalStretch(10)
         sizePolicy.setVerticalStretch(10)
@@ -158,9 +160,28 @@ class Ui_MainWindow(object):
         self.btnPumpOff.setObjectName("btnPumpOff")
         self.horizontalLayout_3.addWidget(self.btnPumpOff)
         self.verticalLayout_2.addLayout(self.horizontalLayout_3)
-        self.logText = QtWidgets.QTextEdit(parent=self.widget1)
+        self.btnAuto = QtWidgets.QPushButton(parent=self.widget)
+        self.btnAuto.setStyleSheet("QPushButton {\n"
+"    background-color: #3498db; /* Голубой цвет */\n"
+"    color: white;\n"
+"    border-radius: 8px;\n"
+"    font-size: 14px;\n"
+"    font-weight: bold;\n"
+"    padding: 10px;\n"
+"    border: 2px solid #2980b9; /* Темно-синяя рамка */\n"
+"}\n"
+"QPushButton:hover {\n"
+"    background-color: #2980b9; /* Цвет при наведении мыши */\n"
+"}\n"
+"QPushButton:pressed {\n"
+"    background-color: #21618c; /* Цвет при нажатии */\n"
+"}")
+        self.btnAuto.setObjectName("btnAuto")
+        self.verticalLayout_2.addWidget(self.btnAuto)
+        self.verticalLayout_3.addLayout(self.verticalLayout_2)
+        self.logText = QtWidgets.QTextEdit(parent=self.widget)
         self.logText.setObjectName("logText")
-        self.verticalLayout_2.addWidget(self.logText)
+        self.verticalLayout_3.addWidget(self.logText)
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QtWidgets.QMenuBar(parent=MainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 1001, 21))
@@ -184,3 +205,4 @@ class Ui_MainWindow(object):
         self.labelLowLevel.setText(_translate("MainWindow", "Низкий уровень воды (%):"))
         self.btnPumpOn.setText(_translate("MainWindow", "Включить насос"))
         self.btnPumpOff.setText(_translate("MainWindow", "Выключить насос"))
+        self.btnAuto.setText(_translate("MainWindow", "Автоматический режим"))
